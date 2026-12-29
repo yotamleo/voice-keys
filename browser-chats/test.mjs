@@ -130,6 +130,12 @@ try {
   got = await post("after sleep");
   check("discarded (asleep) tab: woken and sent", discarded === true && got === "200 OK", got);
 
+  // Headless Chromium will not freeze a tab on request, so the worker is told it did.
+  await (await openWorker()).eval(`{ const query = chrome.tabs.query.bind(chrome.tabs);
+    chrome.tabs.query = async (q) => (await query(q)).map((t) => ({ ...t, frozen: true })); } 1`);
+  got = await post("while frozen");
+  check("frozen tab: left alone", got === "502 Chrome froze the " + site + " tab: click it once", got);
+
   const gone = new Promise((done) => browser.once("exit", done));
   browser.kill();
   await gone;
