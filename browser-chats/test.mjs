@@ -77,7 +77,7 @@ const browser = spawn("chromium", ["--headless=new", `--user-data-dir=${run}/pro
   `--load-extension=${here}/extension`, `--host-resolver-rules=MAP ${host} 127.0.0.1:${webPort}`,
   "--ignore-certificate-errors", "about:blank"], { stdio: "ignore" });
 try {
-  for (let i = 0; i < 40 && (await post("")) === "ECONNREFUSED"; i++) await sleep(250);
+  for (let i = 0; i < 160 && (await post("")) === "ECONNREFUSED"; i++) await sleep(250);
 
   check("no key is refused", (await post("x", {})).startsWith("401"));
   check("web page (Origin) is refused", (await post("x",
