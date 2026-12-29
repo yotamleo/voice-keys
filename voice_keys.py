@@ -39,7 +39,7 @@ def t3(*args, text=None):
     program = shutil.which("t3") or HOME / ".local/bin/t3"
     message = ["-"] if text else []
     done = subprocess.run([program, "thread", *args, *message], input=text and f"{text}\n\n{NOTE}",
-                          text=True, capture_output=True, timeout=60)
+                          text=True, capture_output=True, timeout=60, check=False)
     if done.returncode:
         raise RuntimeError(done.stderr.strip() or f"t3 exited {done.returncode}")
     return done.stdout
@@ -198,7 +198,7 @@ class VoiceKeys:
                 SEND[key["type"]](key, text)
                 print(f"sent to {target}: {len(text)} characters", flush=True)
                 result = ("dialog-ok", f"{key['label']} ✓  {text if len(text) <= 80 else text[:79] + '…'}")
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - whatever failed, the words are kept and shown
             print(f"not sent to {target}: {error}", flush=True)
             result = ("dialog-error", f"{key['label']}: NOT sent, {str(error)[:80]}")
             if text:
