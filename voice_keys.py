@@ -12,6 +12,7 @@ import sys
 import threading
 import time
 import tomllib
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -90,7 +91,10 @@ def send_webhook(key, text):
     url, secret = (Path(key[name]).expanduser().read_text().strip() for name in ("url_file", "key_file"))
     request = urllib.request.Request(url, json.dumps({"message": f"{text}\n\n{NOTE}"}).encode(), {
         "Authorization": f"Bearer {secret}", "Content-Type": "application/json", "User-Agent": "voice-keys"})
-    urllib.request.build_opener(NoRedirect).open(request, timeout=30).close()
+    handlers = [NoRedirect]
+    if urllib.parse.urlsplit(url).hostname in ("127.0.0.1", "localhost", "::1"):
+        handlers.append(urllib.request.ProxyHandler({}))  # words for this computer stay on it
+    urllib.request.build_opener(*handlers).open(request, timeout=30).close()
 
 
 SEND = {"t3-thread": send_thread, "t3-new-thread": send_new_thread, "webhook": send_webhook}
@@ -169,7 +173,11 @@ class VoiceKeys:
     def stop(self):
         recorder, self.recorder = self.recorder, None
         recorder.send_signal(signal.SIGINT)
-        recorder.wait(timeout=5)
+        try:
+            recorder.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            recorder.kill()  # or it would keep listening, and write into the next recording
+            recorder.wait()
 
     def finish(self, send=True):
         self.stop()

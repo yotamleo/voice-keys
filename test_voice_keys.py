@@ -1,6 +1,7 @@
 """python3 -m unittest: what each key sends, and what happens when sending fails."""
 import http.server
 import json
+import subprocess
 import tempfile
 import threading
 import unittest
@@ -80,7 +81,8 @@ class Sending(unittest.TestCase):
         secret.write_text("s3cret\n")
         key = {"url_file": str(url), "key_file": str(secret)}
         url.write_text(f"http://127.0.0.1:{server.server_port}/ok\n")
-        vk.send_webhook(key, "hello")
+        with mock.patch.dict("os.environ", http_proxy="http://127.0.0.1:9", no_proxy=""):
+            vk.send_webhook(key, "hello")  # a proxy would see the words and the key
         self.assertEqual(got["auth"], "Bearer s3cret")
         self.assertTrue(got["body"]["message"].startswith("hello"))
         for path in ("refuse", "moved"):  # a redirect would lose the words and leak the key
@@ -124,6 +126,19 @@ class Sending(unittest.TestCase):
         with mock.patch.object(vk, "WAV", wav):
             keys.tick(keys.recorder)
         self.assertFalse(wav.exists())
+
+    def test_stuck_recorder_is_killed(self):
+        keys = vk.VoiceKeys(mock.Mock(), None, {"keys": {}})
+        with subprocess.Popen(["sh", "-c", "trap '' INT; echo; while :; do sleep 0.1; done"],
+                              stdout=subprocess.PIPE) as recorder:
+            self.addCleanup(recorder.wait)
+            threading.Timer(3, recorder.kill).start()  # so a failure ends too
+            recorder.stdout.readline()  # it ignores SIGINT from here on
+            wait = recorder.wait
+            recorder.wait = lambda timeout=None: wait(timeout and 0.3)
+            keys.recorder = recorder
+            keys.stop()
+            self.assertIsNotNone(recorder.returncode)
 
     def test_one_key_for_two_actions_is_refused(self):
         bus = mock.Mock()
