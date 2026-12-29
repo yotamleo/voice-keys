@@ -12,6 +12,7 @@ import sys
 import threading
 import time
 import tomllib
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -34,12 +35,23 @@ QT_KEYS = {"F14": 0x010000A7, "F15": 0x010000A8, "F16": 0x010000A9,
            "F17": 0x010000AA, "F18": 0x010000AB, "F19": 0x01000042}
 
 
-def t3(*args, text):
+def t3(*args, text=None):
     program = shutil.which("t3") or HOME / ".local/bin/t3"
-    done = subprocess.run([program, "thread", *args, "-"], input=f"{text}\n\n{NOTE}",
+    message = ["-"] if text else []
+    done = subprocess.run([program, "thread", *args, *message], input=text and f"{text}\n\n{NOTE}",
                           text=True, capture_output=True, timeout=60)
     if done.returncode:
         raise RuntimeError(done.stderr.strip() or f"t3 exited {done.returncode}")
+    return done.stdout
+
+
+def pinned_thread(project):
+    """Thread id of the one pinned thread in a project."""
+    threads = json.loads(t3("list", "--project", os.path.expanduser(project), "--json"))
+    pinned = [thread["threadId"] for thread in threads if thread["pinned"]]
+    if len(pinned) != 1:  # t3 does not tell their order in the sidebar, so do not guess
+        raise RuntimeError(f"{len(pinned)} pinned threads in {Path(project).name}, pin exactly one")
+    return pinned[0]
 
 
 def himmel_chief(name):
@@ -54,7 +66,13 @@ def himmel_chief(name):
 
 
 def send_thread(key, text):
-    t3("send", key["thread"] if "thread" in key else himmel_chief(key["himmel_chief"]), text=text)
+    if "thread" in key:  # a fixed id wins, so an existing config keeps its target
+        thread = key["thread"]
+    elif "himmel_chief" in key:
+        thread = himmel_chief(key["himmel_chief"])
+    else:
+        thread = pinned_thread(key["project"])
+    t3("send", thread, text=text)
 
 
 def send_new_thread(key, text):
@@ -73,7 +91,10 @@ def send_webhook(key, text):
     url, secret = (Path(key[name]).expanduser().read_text().strip() for name in ("url_file", "key_file"))
     request = urllib.request.Request(url, json.dumps({"message": f"{text}\n\n{NOTE}"}).encode(), {
         "Authorization": f"Bearer {secret}", "Content-Type": "application/json", "User-Agent": "voice-keys"})
-    urllib.request.build_opener(NoRedirect).open(request, timeout=30).close()
+    handlers = [NoRedirect]
+    if urllib.parse.urlsplit(url).hostname in ("127.0.0.1", "localhost", "::1"):
+        handlers.append(urllib.request.ProxyHandler({}))  # words for this computer stay on it
+    urllib.request.build_opener(*handlers).open(request, timeout=30).close()
 
 
 SEND = {"t3-thread": send_thread, "t3-new-thread": send_new_thread, "webhook": send_webhook}
@@ -152,7 +173,11 @@ class VoiceKeys:
     def stop(self):
         recorder, self.recorder = self.recorder, None
         recorder.send_signal(signal.SIGINT)
-        recorder.wait(timeout=5)
+        try:
+            recorder.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            recorder.kill()  # or it would keep listening, and write into the next recording
+            recorder.wait()
 
     def finish(self, send=True):
         self.stop()

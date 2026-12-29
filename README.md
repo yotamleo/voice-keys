@@ -28,12 +28,13 @@ so that the speech model is ready at once.
     cd voice-keys
     ./install.sh
 
-This needs no root and does not read your keyboard: KDE reports the presses. Then edit
-`~/.config/voice-keys/config.toml` and restart:
+This needs no root and does not read your keyboard: KDE reports the presses. Then put your
+project's folder in `~/.config/voice-keys/config.toml` and restart:
 
     systemctl --user restart voice-keys
 
-Run `./install.sh` again to update. It keeps your config.
+From then on F14 sends to the thread you pinned in that project, F16 starts a new thread
+and F19 cancels. Run `./install.sh` again to update. It keeps your config.
 
 ## Choose where a key sends
 
@@ -43,17 +44,29 @@ all of them.
 | `type` | Sends to | Settings |
 |---|---|---|
 | `t3-new-thread` | A new T3 Code thread every time | `project`, optional `provider` and `model` |
-| `t3-thread` | One T3 Code thread | `thread` or `himmel_chief` |
+| `t3-thread` | An existing T3 Code thread | `project`, `thread` or `himmel_chief` |
 | `webhook` | Grok Bot, Gemini or Dots in your browser, or any service that takes the same request | `url_file`, `key_file` |
 | `cancel` | Nothing, drops the recording | |
 
-### The Himmel chief, or another session
+### The pinned thread, or a fixed one
+
+With `project`, the key sends to the thread you have pinned in that T3 Code project. To
+send somewhere else, pin another thread instead; nothing needs a restart. Pin exactly one:
+with none or several, nothing is sent and your words are kept.
+
+To always send to the same thread, replace the `project` line with its id:
+
+    thread = "00000000-0000-0000-0000-000000000000"
+
+`t3 thread list --project <path>` prints the ids.
+
+### Only for Himmel users: the chief
 
 [Himmel](https://github.com/yotamleo-org/Himmel) keeps a list of its running chiefs, and
 a chief's thread changes over time. This key looks the thread up on every dictation:
 
     [keys.chief]
-    key = "F14"
+    key = "F18"
     label = "Chief"
     type = "t3-thread"
     himmel_chief = "primary"
@@ -62,13 +75,6 @@ To send to another registered chief, use its name instead of `primary`. The name
 the list:
 
     jq '.chiefs | keys' ~/.himmel/state/cp/chief-target.json
-
-To send to any other thread, or if you do not use Himmel, replace the `himmel_chief` line
-with a thread id:
-
-    thread = "00000000-0000-0000-0000-000000000000"
-
-`t3 thread list --project <path>` prints the ids.
 
 ### Grok Bot
 

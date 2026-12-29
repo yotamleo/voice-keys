@@ -66,8 +66,6 @@ click the reload arrow on the extension in `chrome://extensions`.
 
 - Only gemini.google.com and chatgpt.com. It does not read your cookies or passwords.
 - The bridge listens on this computer only, needs the secret, and refuses web pages.
-- If the voice-keys service runs with an HTTP proxy set, add `127.0.0.1` to its `no_proxy`.
-  Otherwise your words and the secret go to the proxy.
 
 ## Remove
 

@@ -1,6 +1,7 @@
 """python3 -m unittest: what each key sends, and what happens when sending fails."""
 import http.server
 import json
+import subprocess
 import tempfile
 import threading
 import unittest
@@ -20,9 +21,23 @@ class Sending(unittest.TestCase):
         return run.call_args.args[0][1:], run.call_args.kwargs["input"]
 
     def test_fixed_thread(self):
-        args, text = self.t3_call({"type": "t3-thread", "thread": "abc"})
+        args, text = self.t3_call({"type": "t3-thread", "thread": "abc", "himmel_chief": "ignored"})
         self.assertEqual(args, ["thread", "send", "abc", "-"])
         self.assertTrue(text.startswith("hello\n"))
+
+    def test_pinned_thread(self):
+        key = {"type": "t3-thread", "project": "/code/app"}
+        for pins, sent in (([True, False], True), ([False, False], False), ([True, True], False)):
+            threads = json.dumps([{"threadId": f"t{n}", "pinned": pin} for n, pin in enumerate(pins)])
+            with mock.patch.object(vk.subprocess, "run",
+                                   return_value=mock.Mock(returncode=0, stdout=threads)) as run:
+                if sent:
+                    vk.send_thread(key, "hello")
+                    self.assertEqual(run.call_args.args[0][1:], ["thread", "send", "t0", "-"])
+                else:
+                    with self.assertRaisesRegex(RuntimeError, "pinned threads in app"):
+                        vk.send_thread(key, "hello")
+                    self.assertEqual(run.call_count, 1)
 
     def test_new_thread(self):
         args, _ = self.t3_call({"type": "t3-new-thread", "project": "/p", "provider": "x", "model": "m"})
@@ -66,7 +81,8 @@ class Sending(unittest.TestCase):
         secret.write_text("s3cret\n")
         key = {"url_file": str(url), "key_file": str(secret)}
         url.write_text(f"http://127.0.0.1:{server.server_port}/ok\n")
-        vk.send_webhook(key, "hello")
+        with mock.patch.dict("os.environ", http_proxy="http://127.0.0.1:9", no_proxy=""):
+            vk.send_webhook(key, "hello")  # a proxy would see the words and the key
         self.assertEqual(got["auth"], "Bearer s3cret")
         self.assertTrue(got["body"]["message"].startswith("hello"))
         for path in ("refuse", "moved"):  # a redirect would lose the words and leak the key
@@ -110,6 +126,19 @@ class Sending(unittest.TestCase):
         with mock.patch.object(vk, "WAV", wav):
             keys.tick(keys.recorder)
         self.assertFalse(wav.exists())
+
+    def test_stuck_recorder_is_killed(self):
+        keys = vk.VoiceKeys(mock.Mock(), None, {"keys": {}})
+        with subprocess.Popen(["sh", "-c", "trap '' INT; echo; while :; do sleep 0.1; done"],
+                              stdout=subprocess.PIPE) as recorder:
+            self.addCleanup(recorder.wait)
+            threading.Timer(3, recorder.kill).start()  # so a failure ends too
+            recorder.stdout.readline()  # it ignores SIGINT from here on
+            wait = recorder.wait
+            recorder.wait = lambda timeout=None: wait(timeout and 0.3)
+            keys.recorder = recorder
+            keys.stop()
+            self.assertIsNotNone(recorder.returncode)
 
     def test_one_key_for_two_actions_is_refused(self):
         bus = mock.Mock()
