@@ -20,7 +20,7 @@ class Sending(unittest.TestCase):
         return run.call_args.args[0][1:], run.call_args.kwargs["input"]
 
     def test_fixed_thread(self):
-        args, text = self.t3_call({"type": "t3-thread", "thread": "abc"})
+        args, text = self.t3_call({"type": "t3-thread", "thread": "abc", "himmel_chief": "ignored"})
         self.assertEqual(args, ["thread", "send", "abc", "-"])
         self.assertTrue(text.startswith("hello\n"))
 

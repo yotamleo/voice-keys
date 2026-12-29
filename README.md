@@ -66,7 +66,7 @@ To always send to the same thread, replace the `project` line with its id:
 a chief's thread changes over time. This key looks the thread up on every dictation:
 
     [keys.chief]
-    key = "F14"
+    key = "F18"
     label = "Chief"
     type = "t3-thread"
     himmel_chief = "primary"

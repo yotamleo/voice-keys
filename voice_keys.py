@@ -65,12 +65,12 @@ def himmel_chief(name):
 
 
 def send_thread(key, text):
-    if "project" in key:
-        thread = pinned_thread(key["project"])
+    if "thread" in key:  # a fixed id wins, so an existing config keeps its target
+        thread = key["thread"]
     elif "himmel_chief" in key:
         thread = himmel_chief(key["himmel_chief"])
     else:
-        thread = key["thread"]
+        thread = pinned_thread(key["project"])
     t3("send", thread, text=text)
 
 
