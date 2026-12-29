@@ -1,0 +1,46 @@
+# Copied to ~/.config/voice-keys/config.toml on the first install.
+# After a change: systemctl --user restart voice-keys
+
+hold_seconds = 0.4    # held at least this long = push to talk, shorter = tap to start and stop
+max_seconds = 300     # a forgotten recording stops here; its text is kept, not sent
+# microphone = "..."  # PipeWire source name; leave out for the default microphone
+model = "nemo-parakeet-tdt-0.6b-v2"  # English; "-v3" covers 25 European languages
+threads = 4
+
+# One table per key. "key" is F14 to F19, "label" is what the overlay shows.
+
+[keys.cancel]
+key = "F19"
+label = "Cancel"
+type = "cancel"
+
+# A new T3 Code thread in a project, on every dictation.
+[keys.new_thread]
+key = "F16"
+label = "New thread"
+type = "t3-new-thread"
+project = "~/code/my-project"
+# provider = "claudeAgent"      # leave both out for the project's default model
+# model = "claude-sonnet-5-6"
+
+# An existing T3 Code thread. `t3 thread list --project <path>` prints the ids.
+# [keys.my_thread]
+# key = "F17"
+# label = "My thread"
+# type = "t3-thread"
+# thread = "00000000-0000-0000-0000-000000000000"
+
+# The current Himmel chief, looked up on every dictation.
+# [keys.chief]
+# key = "F14"
+# label = "Chief"
+# type = "t3-thread"
+# himmel_chief = "primary"      # or the name of another registered chief
+
+# Grok Bot, or anything else that takes {"message": "..."} with a bearer key.
+# [keys.grok]
+# key = "F15"
+# label = "Grok Bot"
+# type = "webhook"
+# url_file = "~/.config/voice-keys/grok-url"
+# key_file = "~/.config/voice-keys/grok-key"
