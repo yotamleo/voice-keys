@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "voice-keys to browser chats",
+  "version": "0.2",
+  "description": "Puts a dictated message into a background chat tab and sends it.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1PMRvayC6kA+I3lRcVglzdWkgRqAT9uAsKYqXfeItvgJ/4HtpGSUH/ajgX3Lebv9wEhNqfooRbdyzHt3WVTnwsUujMrDyE6dnr02LJKOLq3zq8GVaOJKIzigqkAC+3yGKrU24Yf2979mUOmbV38mAx7FOnBgePkkRa4NlgV8LB2RK6NpzGZuFU9RwudTV8/g0u/5TdPxTgG5RbTG4QfQCQsYs4KLZRDAYEeUtrDnWUjhkGoL4u4YwpLWpB3XCAwItu6Xi18eYwaJBcJ2zAxvxyTCcD7ELwddncgC0xWLLD9vJyCWj6ngDJqcFrrUrT7wAyrOpN/V2r/dpGn5BsuU+wIDAQAB",
+  "permissions": ["alarms", "nativeMessaging", "scripting"],
+  "host_permissions": ["https://gemini.google.com/*", "https://chatgpt.com/*"],
+  "background": { "service_worker": "background.js" }
+}

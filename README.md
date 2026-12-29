@@ -44,7 +44,7 @@ all of them.
 |---|---|---|
 | `t3-new-thread` | A new T3 Code thread every time | `project`, optional `provider` and `model` |
 | `t3-thread` | One T3 Code thread | `thread` or `himmel_chief` |
-| `webhook` | Grok Bot, or any service that takes the same request | `url_file`, `key_file` |
+| `webhook` | Grok Bot, Gemini or Dots in your browser, or any service that takes the same request | `url_file`, `key_file` |
 | `cancel` | Nothing, drops the recording | |
 
 ### The Himmel chief, or another session
@@ -86,6 +86,12 @@ with a thread id:
 The key sends `{"message": "<your words>"}` with an `Authorization: Bearer` header. A ✓
 means Grok accepted the message, not that the routine has finished.
 
+### Gemini and Dots
+
+These have no direct way in, so a small Chrome extension puts your words into the chat tab
+you have pinned, in the background. Setup, how to change the conversation, and what the
+sites' terms say are in [browser-chats](browser-chats/README.md).
+
 ## Good to know
 
 - **F13** is not offered: Linux reports it as "Tools", KDE's key for System Settings.
@@ -103,5 +109,7 @@ means Grok accepted the message, not that the routine has finished.
 ## Test
 
     python3 -m unittest
+
+The browser part has [its own test](browser-chats/README.md#test).
 
 MIT licence.

@@ -44,3 +44,11 @@ project = "~/code/my-project"
 # type = "webhook"
 # url_file = "~/.config/voice-keys/grok-url"
 # key_file = "~/.config/voice-keys/grok-key"
+
+# Gemini or Dots in your own Chrome. Set up the extension first: browser-chats/README.md
+# [keys.gemini]
+# key = "F18"
+# label = "Gemini"
+# type = "webhook"
+# url_file = "~/voice-keys/browser-chats/url"       # Dots: url-dots
+# key_file = "~/voice-keys/browser-chats/secret"
