@@ -178,7 +178,7 @@ class VoiceKeys:
             result = ("dialog-error", f"{key['label']}: NOT sent, {str(error)[:80]}")
             if text:
                 UNSENT.parent.mkdir(parents=True, exist_ok=True)
-                UNSENT.touch()
+                UNSENT.touch(mode=0o600)  # never readable by others, not even briefly
                 UNSENT.chmod(0o600)
                 with UNSENT.open("a") as file:
                     file.write(f"{time.strftime('%F %T')} {target}\n{text}\n\n")
@@ -216,6 +216,7 @@ def register(bus, keys):
         taken += [other for other in keys if other != name and keys[other]["key"] == key["key"]]
         if taken:
             print(f"{key['key']} {name}: ALREADY TAKEN by {taken[0]}", flush=True)
+            call("unregister", "(ss)", COMPONENT, name)  # or a key from an earlier config stays live
             continue
         # SetPresent | NoAutoloading: the config file decides, not an earlier registration.
         call("setShortcutKeys", "(asa(ai)u)", action_id(name), [([code, 0, 0, 0],)], 0x2 | 0x4)

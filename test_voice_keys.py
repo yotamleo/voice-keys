@@ -113,6 +113,8 @@ class Sending(unittest.TestCase):
         with mock.patch("builtins.print") as said:
             vk.register(bus, keys)
         self.assertNotIn(": ok", str(said.call_args_list))
+        methods = [c.args[3] for c in bus.call_sync.call_args_list]
+        self.assertEqual(methods.count("unregister"), 2)
 
 
 if __name__ == "__main__":
