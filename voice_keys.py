@@ -62,11 +62,18 @@ def send_new_thread(key, text):
     t3("start", *flags, os.path.expanduser(key["project"]), text=text)
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect would drop the words and hand the bearer key to another address."""
+
+    def redirect_request(self, *_):
+        return None
+
+
 def send_webhook(key, text):
     url, secret = (Path(key[name]).expanduser().read_text().strip() for name in ("url_file", "key_file"))
     request = urllib.request.Request(url, json.dumps({"message": f"{text}\n\n{NOTE}"}).encode(), {
         "Authorization": f"Bearer {secret}", "Content-Type": "application/json", "User-Agent": "voice-keys"})
-    urllib.request.urlopen(request, timeout=30).close()
+    urllib.request.build_opener(NoRedirect).open(request, timeout=30).close()
 
 
 SEND = {"t3-thread": send_thread, "t3-new-thread": send_new_thread, "webhook": send_webhook}
@@ -131,6 +138,7 @@ class VoiceKeys:
             return False
         if recorder.poll() is not None:
             self.recorder = None
+            WAV.unlink(missing_ok=True)
             self.show("dialog-error", "The microphone stopped, nothing sent")
             return False
         seconds = int(time.monotonic() - self.started)
@@ -167,14 +175,17 @@ class VoiceKeys:
                 result = ("dialog-ok", f"{key['label']} ✓  {text if len(text) <= 80 else text[:79] + '…'}")
         except Exception as error:
             print(f"not sent to {target}: {error}", flush=True)
+            result = ("dialog-error", f"{key['label']}: NOT sent, {str(error)[:80]}")
             if text:
                 UNSENT.parent.mkdir(parents=True, exist_ok=True)
+                UNSENT.touch()
+                UNSENT.chmod(0o600)
                 with UNSENT.open("a") as file:
                     file.write(f"{time.strftime('%F %T')} {target}\n{text}\n\n")
-            result = ("dialog-error", f"{key['label']}: NOT sent, {str(error)[:80]}")
         finally:
+            # Also when saving fails, or the keys would stay busy until a restart.
             WAV.unlink(missing_ok=True)
-        GLib.idle_add(self.done, result)
+            GLib.idle_add(self.done, result)
 
     def done(self, result):
         self.busy = False
@@ -202,6 +213,7 @@ def register(bus, keys):
         code = QT_KEYS[key["key"]]
         # setShortcutKeys reports success even for a key another program holds, so look first.
         taken = [owner[3] for owner in call("getGlobalShortcutsByKey", "(i)", code)[0] if owner[2] != COMPONENT]
+        taken += [other for other in keys if other != name and keys[other]["key"] == key["key"]]
         if taken:
             print(f"{key['key']} {name}: ALREADY TAKEN by {taken[0]}", flush=True)
             continue

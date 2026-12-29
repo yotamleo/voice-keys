@@ -47,7 +47,12 @@ class Sending(unittest.TestCase):
             def do_POST(self):
                 got.update(auth=self.headers["Authorization"],
                            body=json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
-                self.send_response(401 if self.path == "/refuse" else 200)
+                self.send_response({"/refuse": 401, "/moved": 302}.get(self.path, 200))
+                self.send_header("Location", "/ok")
+                self.end_headers()
+
+            def do_GET(self):
+                self.send_response(200)
                 self.end_headers()
 
             def log_message(self, *_):
@@ -64,20 +69,50 @@ class Sending(unittest.TestCase):
         vk.send_webhook(key, "hello")
         self.assertEqual(got["auth"], "Bearer s3cret")
         self.assertTrue(got["body"]["message"].startswith("hello"))
-        url.write_text(f"http://127.0.0.1:{server.server_port}/refuse\n")
-        with self.assertRaises(OSError):
-            vk.send_webhook(key, "hello")
+        for path in ("refuse", "moved"):  # a redirect would lose the words and leak the key
+            url.write_text(f"http://127.0.0.1:{server.server_port}/{path}\n")
+            with self.assertRaises(OSError):
+                vk.send_webhook(key, "hello")
 
-    def test_failed_send_keeps_the_text(self):
+    def failed_send(self, unsent):
         config = {"keys": {"a": {"type": "t3-thread", "label": "A", "thread": "abc"}}}
         model = mock.Mock(recognize=lambda path: " keep these words ")
-        with mock.patch.object(vk, "UNSENT", self.tmp / "unsent"), \
+        with mock.patch.object(vk, "UNSENT", unsent), \
                 mock.patch.object(vk, "WAV", self.tmp / "none.wav"), \
                 mock.patch.object(vk.GLib, "idle_add") as shown, \
                 mock.patch.dict(vk.SEND, {"t3-thread": mock.Mock(side_effect=RuntimeError("no T3"))}):
-            vk.VoiceKeys(None, model, config).deliver("a", True)
-        self.assertIn("keep these words", (self.tmp / "unsent").read_text())
+            try:
+                vk.VoiceKeys(None, model, config).deliver("a", True)
+            except OSError:
+                pass
         self.assertIn("NOT sent", shown.call_args.args[1][1])
+
+    def test_failed_send_keeps_the_text(self):
+        unsent = self.tmp / "unsent"
+        self.failed_send(unsent)
+        self.assertIn("keep these words", unsent.read_text())
+        self.assertEqual(unsent.stat().st_mode & 0o777, 0o600)
+
+    def test_unsaved_text_still_frees_the_keys(self):
+        (self.tmp / "file").touch()
+        self.failed_send(self.tmp / "file" / "unsent")
+
+    def test_stopped_microphone_leaves_no_recording(self):
+        wav = self.tmp / "wav"
+        wav.touch()
+        keys = vk.VoiceKeys(mock.Mock(), None, {"keys": {}})
+        keys.recorder = mock.Mock(poll=lambda: 1)
+        with mock.patch.object(vk, "WAV", wav):
+            keys.tick(keys.recorder)
+        self.assertFalse(wav.exists())
+
+    def test_one_key_for_two_actions_is_refused(self):
+        bus = mock.Mock()
+        bus.call_sync.return_value.unpack.return_value = [[]]
+        keys = {name: {"key": "F19", "label": name} for name in ("cancel", "chat")}
+        with mock.patch("builtins.print") as said:
+            vk.register(bus, keys)
+        self.assertNotIn(": ok", str(said.call_args_list))
 
 
 if __name__ == "__main__":

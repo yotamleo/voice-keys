@@ -1,5 +1,5 @@
 # Copied to ~/.config/voice-keys/config.toml on the first install.
-# After a change: systemctl --user restart voice-keys
+# After a change: systemctl --user restart voice-keys (a new model: run ./install.sh)
 
 hold_seconds = 0.4    # held at least this long = push to talk, shorter = tap to start and stop
 max_seconds = 300     # a forgotten recording stops here; its text is kept, not sent

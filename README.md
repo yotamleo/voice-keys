@@ -90,6 +90,7 @@ means Grok accepted the message, not that the routine has finished.
 - **F13** is not offered: Linux reports it as "Tools", KDE's key for System Settings.
 - **The config decides the keys.** A key changed in System Settings is set back at the next start.
 - **Languages:** the default model is English. The `-v3` model covers 25 European languages.
+  After changing `model`, run `./install.sh` again: the service itself never downloads.
 - **A failed or forgotten recording** is not lost: its text is in `~/.local/state/voice-keys/unsent.txt`.
 - **Problems:** `journalctl --user -u voice-keys`. A key that says "ALREADY TAKEN" belongs to another shortcut.
 
