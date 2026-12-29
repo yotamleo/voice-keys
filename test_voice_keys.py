@@ -81,11 +81,16 @@ class Sending(unittest.TestCase):
                 mock.patch.object(vk, "WAV", self.tmp / "none.wav"), \
                 mock.patch.object(vk.GLib, "idle_add") as shown, \
                 mock.patch.dict(vk.SEND, {"t3-thread": mock.Mock(side_effect=RuntimeError("no T3"))}):
+            keys = vk.VoiceKeys(mock.Mock(), model, config)
+            keys.busy = True
             try:
-                vk.VoiceKeys(None, model, config).deliver("a", True)
+                keys.deliver("a", True)
             except OSError:
                 pass
-        self.assertIn("NOT sent", shown.call_args.args[1][1])
+        done, result = shown.call_args.args
+        self.assertIn("NOT sent", result[1])
+        done(result)
+        self.assertFalse(keys.busy)
 
     def test_failed_send_keeps_the_text(self):
         unsent = self.tmp / "unsent"

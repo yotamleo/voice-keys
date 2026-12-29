@@ -13,12 +13,13 @@ delivers it. Audio never leaves the computer and is deleted after each dictation
 
 ## You need
 
-- Linux with KDE Plasma 6 on Wayland, and PipeWire
+- Linux with KDE Plasma 6.8 or newer on Wayland, and PipeWire. Older versions can report a held
+  key as released when you press cancel, which would send the recording.
 - Python 3.11 or newer with PyGObject, and [uv](https://docs.astral.sh/uv/)
 - [T3 Code](https://github.com/pingdotgg/t3code) for the thread targets
 - Keys that send F14 to F19, for example remapped in Keychron Launcher or VIA
 
-Built and used on CachyOS with Plasma 6.8. The service keeps about 1 GB of memory in use
+Built and used on CachyOS. The service keeps about 1 GB of memory in use
 so that the speech model is ready at once.
 
 ## Install
