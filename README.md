@@ -63,10 +63,11 @@ To always send to the same thread, replace the `project` line with its id:
 ### Only for Himmel users: the chief
 
 [Himmel](https://github.com/yotamleo-org/Himmel) keeps a list of its running chiefs, and
-a chief's thread changes over time. This key looks the thread up on every dictation:
+a chief's thread changes over time. This key looks the thread up on every dictation. It replaces the
+`[keys.pinned]` table, since a key can have only one target:
 
     [keys.chief]
-    key = "F18"
+    key = "F14"
     label = "Chief"
     type = "t3-thread"
     himmel_chief = "primary"
@@ -104,7 +105,7 @@ you have pinned, in the background. Setup and how to change the conversation are
 - **The config decides the keys.** A key changed in System Settings is set back at the next start.
 - **Languages:** the default model is English. The `-v3` model covers 25 European languages.
   After changing `model`, run `./install.sh` again: the service itself never downloads.
-- **A failed or forgotten recording** is not lost: its text is in `~/.local/state/voice-keys/unsent.txt`.
+- **Words that could not be sent**, or that ran past the time limit, are kept in `~/.local/state/voice-keys/unsent.txt`.
 - **Problems:** `journalctl --user -u voice-keys`. A key that says "ALREADY TAKEN" belongs to another shortcut.
 
 ## Remove

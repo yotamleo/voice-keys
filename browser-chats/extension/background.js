@@ -6,7 +6,8 @@ const SITES = {
   gemini: {
     name: "Gemini",
     home: "https://gemini.google.com/app",
-    match: ["https://gemini.google.com/app*", "https://gemini.google.com/u/*/app*"],
+    match: ["https://gemini.google.com/app*", "https://gemini.google.com/u/*/app*",
+      "https://gemini.google.com/gem/*", "https://gemini.google.com/u/*/gem/*"],
     signedOut: 'a[href*="accounts.google.com/ServiceLogin"]',
     box: 'form [role="textbox"][contenteditable="true"]',
     button: '[data-test-id="send-button"]',
@@ -48,7 +49,9 @@ async function send(site, message) {
   const text = message.replace(/\s+/g, " ").trim();
   const deadline = Date.now() + BUDGET;
   const tabs = await chrome.tabs.query({ url: site.match });
-  let tab = tabs.find((t) => t.pinned) ?? tabs[0];
+  const pinned = tabs.filter((t) => t.pinned);
+  if (pinned.length > 1) throw new Error(`${pinned.length} ${site.name} tabs are pinned, pin only one`);
+  let tab = pinned[0] ?? tabs[0];
   if (!tab) {
     if (!site.home) throw new Error(`No ${site.name} tab is open in Chrome`);
     tab = await chrome.tabs.create({ url: site.home, active: false }).catch(() => {

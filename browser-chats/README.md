@@ -37,7 +37,8 @@ dictate, and never on its own.
 ## Change which conversation gets the message
 
 Messages go to the **pinned** tab, into whatever conversation it shows. Start a new chat
-in that tab, or pin another one, and the next message goes there. Without a pinned tab the
+in that tab, or unpin it and pin another one, and the next message goes there. With two
+tabs of the same site pinned, nothing is sent. Without a pinned tab the
 first open tab of that site is used. With no tab at all, Gemini is opened in the
 background; Dots is refused, because each dot has its own address.
 
@@ -52,6 +53,7 @@ The overlay shows "NOT sent" with the reason, and your words are kept in
 |---|---|
 | box already holds a draft | Send or clear the text in the chat box. Your typed draft is never touched or sent. A file attached with no text goes along with your words. |
 | box did not take the text | Something else changed the box at the same time, such as typing or the site's own dictation. |
+| tabs are pinned, pin only one | Unpin the ones you do not want. |
 | Chrome froze the tab | Click the chat tab once, then dictate again. |
 | No send button | The chat is still answering, or the site changed its page. |
 | Signed out, or No Dots tab is open | Sign in, or open the chat. |

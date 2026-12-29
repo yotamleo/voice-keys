@@ -106,6 +106,20 @@ try {
   check("existing background tab: sends", got === "200 OK", got);
   check("no second chat tab", (await targets()).filter((t) => t.url.startsWith(`https://${host}/`)).length === 1);
 
+  const worker = await openWorker();
+  const other = await worker.eval(`(async () => {
+    const [first] = await chrome.tabs.query({url: SITES.${target}.match});
+    await chrome.tabs.update(first.id, {pinned: true});
+    return (await chrome.tabs.create({url: "https://${host}${path}", active: false, pinned: true})).id; })()`);
+  await sleep(1000);
+  got = await post("which one");
+  check("two pinned tabs: refused", got === `502 2 ${site} tabs are pinned, pin only one`, got);
+  await worker.eval(`chrome.tabs.update(${other}, {pinned: false}).then(() => 1)`);
+  got = await post("to the pinned one");
+  check("one pinned of two tabs: sends there", got === "200 OK"
+    && (await chat.eval("window.sent.at(-1)")) === "to the pinned one", got);
+  await worker.eval(`chrome.tabs.remove(${other}).then(() => 1)`);
+
   for (const [query, name, want] of [
     ["signedout", "signed out", `502 Signed out of ${site}`],
     ["draft", "draft in the box is left alone", `502 ${site} box already holds a draft`],

@@ -38,8 +38,8 @@ project = "~/code/my-project"
 # thread = "00000000-0000-0000-0000-000000000000"
 
 # The current Himmel chief, looked up on every dictation.
-# [keys.chief]
-# key = "F18"
+# [keys.chief]                  # instead of [keys.pinned]: a key can have only one target
+# key = "F14"
 # label = "Chief"
 # type = "t3-thread"
 # himmel_chief = "primary"      # or the name of another registered chief
