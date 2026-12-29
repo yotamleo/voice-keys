@@ -24,6 +24,20 @@ class Sending(unittest.TestCase):
         self.assertEqual(args, ["thread", "send", "abc", "-"])
         self.assertTrue(text.startswith("hello\n"))
 
+    def test_pinned_thread(self):
+        key = {"type": "t3-thread", "project": "/code/app"}
+        for pins, sent in (([True, False], True), ([False, False], False), ([True, True], False)):
+            threads = json.dumps([{"threadId": f"t{n}", "pinned": pin} for n, pin in enumerate(pins)])
+            with mock.patch.object(vk.subprocess, "run",
+                                   return_value=mock.Mock(returncode=0, stdout=threads)) as run:
+                if sent:
+                    vk.send_thread(key, "hello")
+                    self.assertEqual(run.call_args.args[0][1:], ["thread", "send", "t0", "-"])
+                else:
+                    with self.assertRaisesRegex(RuntimeError, "pinned threads in app"):
+                        vk.send_thread(key, "hello")
+                    self.assertEqual(run.call_count, 1)
+
     def test_new_thread(self):
         args, _ = self.t3_call({"type": "t3-new-thread", "project": "/p", "provider": "x", "model": "m"})
         self.assertEqual(args, ["thread", "start", "--provider", "x", "--model", "m", "/p", "-"])
