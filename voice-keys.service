@@ -1,0 +1,14 @@
+[Unit]
+Description=Dictation keys that send to a chat in the background
+PartOf=graphical-session.target
+After=graphical-session.target plasma-kglobalaccel.service
+
+[Service]
+Environment=HF_HUB_OFFLINE=1
+ExecStart=%h/.local/share/voice-keys/venv/bin/python %h/.local/share/voice-keys/voice_keys.py
+ExecStopPost=/usr/bin/rm -f %t/voice-keys.wav
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target
