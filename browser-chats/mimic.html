@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- Stands in for both chat sites in test.mjs; same structure as the real pages on 2026-12-29.
+     The Dots send button's label is an assumption. -->
+<meta charset="utf-8">
+<div id="log"></div>
+<script>
+const dots = location.hostname === "chatgpt.com";
+const mode = location.search.slice(1);
+window.sent = JSON.parse(sessionStorage.sent ?? "[]");
+if (mode === "signedout") {
+  document.body.insertAdjacentHTML("beforeend",
+    `<a href="${dots ? "/auth/login" : "https://accounts.google.com/ServiceLogin?x"}">Sign in</a>`);
+}
+if (mode !== "nobox") {
+  const area = document.createElement(dots ? "div" : "form");
+  area.innerHTML = '<div role="textbox" contenteditable="true"></div>';
+  document.body.append(area);
+  const box = area.firstChild;
+  if (mode === "draft") box.textContent = "my half written draft";
+  const submit = (event) => {
+    event.preventDefault();
+    if (mode === "swallow") return;
+    const query = document.createElement(dots ? "article" : "section");
+    if (!dots) query.dataset.testId = "user-query";
+    query.textContent = "You said " + box.textContent;
+    document.getElementById("log").append(query);
+    sent.push(box.textContent);
+    sessionStorage.sent = JSON.stringify(sent);
+    box.textContent = "";
+  };
+  // Like the real page, the send button appears only once there is text.
+  box.addEventListener("input", () => {
+    area.querySelector("button")?.remove();
+    if (!box.textContent || mode === "nosend") return;
+    area.insertAdjacentHTML("beforeend", dots
+      ? '<button aria-label="Send message">send</button>'
+      : '<button type="submit" data-test-id="send-button">send</button>');
+    if (dots) area.querySelector("button").onclick = submit;
+  });
+  area.onsubmit = submit;
+}
+</script>
