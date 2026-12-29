@@ -11,7 +11,7 @@ const [site, host, path] = dots ? ["Dots", "chatgpt.com", "/dots/abc"] : ["Gemin
 const [bridgePort, debugPort, webPort] = dots ? [47394, 9334, 8444] : [47393, 9333, 8443];
 
 const here = import.meta.dirname;
-const run = `${here}/test-run/${target}`;
+const run = `${here}/test-run/${site.toLowerCase()}`;
 rmSync(run, { recursive: true, force: true });
 mkdirSync(`${run}/profile`, { recursive: true });
 copyFileSync(`${here}/install.sh`, `${run}/install.sh`);

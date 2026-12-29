@@ -6,7 +6,7 @@ the background and no window is raised.
 
     key press -> voice-keys -> bridge.py (this computer only) -> extension -> your chat tab
 
-There is no AI agent in it, and it reads no answers. It sends one message for each time you
+There is no AI agent in it, and it collects no answers. It sends one message for each time you
 dictate, and never on its own.
 
 ## Set up
@@ -50,8 +50,9 @@ The overlay shows "NOT sent" with the reason, and your words are kept in
 
 | Reason | What to do |
 |---|---|
-| box already holds a draft | Send or clear the text in the chat box. Your draft is never touched or sent. |
+| box already holds a draft | Send or clear the text in the chat box. Your typed draft is never touched or sent. A file attached with no text goes along with your words. |
 | box did not take the text | Something else changed the box at the same time, such as typing or the site's own dictation. |
+| Chrome froze the tab | Click the chat tab once, then dictate again. |
 | No send button | The chat is still answering, or the site changed its page. |
 | Signed out, or No Dots tab is open | Sign in, or open the chat. |
 | Connection refused | Chrome is closed, or the extension is off. |
@@ -63,31 +64,10 @@ click the reload arrow on the extension in `chrome://extensions`.
 
 ## What it can reach
 
-- Only gemini.google.com and chatgpt.com. It does not use your cookies or passwords.
+- Only gemini.google.com and chatgpt.com. It does not read your cookies or passwords.
 - The bridge listens on this computer only, needs the secret, and refuses web pages.
-
-## Is this allowed?
-
-It works like a macro key: you press a key, speak, and your own message goes into your own
-signed-in browser, once. It is meant to replace a click. It does not collect answers, run
-on a schedule, work around a limit or act without you. We see that as ordinary use, not
-as the scraping and crawling these rules are written for.
-
-That is our reading, not a ruling by Google or OpenAI, so here is what they say:
-
-- **Google** forbids "using automated means to access content from any of our services in
-  violation of the machine-readable instructions on our web pages"
-  ([terms](https://policies.google.com/terms)). Gemini's
-  [robots.txt](https://gemini.google.com/robots.txt), the file that instructs crawlers,
-  disallows `/app/`, where the chats are. Read strictly, that could be held against any
-  browser extension that acts there.
-- **OpenAI** forbids "automatically or programmatically extracting data or Output"
-  ([terms](https://openai.com/policies/terms-of-use/)). This extension only puts text in.
-  To confirm a send, it checks that your own message appeared.
-
-Both can suspend an account they think breaks their terms. We consider that unlikely for
-messages you dictate yourself, but it is your account, so decide for yourself. Do not put
-a script or a timer in front of it: then the reasoning above no longer holds.
+- If your system sets an HTTP proxy, put `127.0.0.1` in `no_proxy`. Otherwise your words and the
+  secret go to the proxy.
 
 ## Remove
 

@@ -43,7 +43,7 @@ def hand_over(target, message):
         sys.stdout.buffer.flush()
         answered = slot[0].wait(25)
         del waiting[last_id]
-    return slot[1] if answered else "No answer from Chrome, check Gemini"
+    return slot[1] if answered else f"No answer from Chrome, check {target.title()}"
 
 
 class Handler(BaseHTTPRequestHandler):

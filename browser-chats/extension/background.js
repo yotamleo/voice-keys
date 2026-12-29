@@ -54,8 +54,11 @@ async function send(site, message) {
     tab = await chrome.tabs.create({ url: site.home, active: false }).catch(() => {
       throw new Error("No Chrome window is open");
     });
-  } else if (tab.discarded || tab.frozen) {
+  } else if (tab.discarded) {
     await chrome.tabs.reload(tab.id);
+  } else if (tab.frozen) {
+    // Only a reload would wake it from here, and that loses a draft typed there.
+    throw new Error(`Chrome froze the ${site.name} tab: click it once`);
   }
   await chrome.tabs.update(tab.id, { autoDiscardable: false });
 

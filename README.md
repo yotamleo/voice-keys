@@ -89,8 +89,8 @@ means Grok accepted the message, not that the routine has finished.
 ### Gemini and Dots
 
 These have no direct way in, so a small Chrome extension puts your words into the chat tab
-you have pinned, in the background. Setup, how to change the conversation, and what the
-sites' terms say are in [browser-chats](browser-chats/README.md).
+you have pinned, in the background. Setup and how to change the conversation are in
+[browser-chats](browser-chats/README.md).
 
 ## Good to know
 
