@@ -1,0 +1,25 @@
+# Socket GitHub app configuration (https://docs.socket.dev/docs/socket-yml). The app scans a
+# pull request only when one of these files changes. Today the workflows are all that this
+# repository depends on. The other names are for the day a manifest is added.
+version: 2
+
+triggerPaths:
+  - ".github/workflows/*.yml"
+  - ".github/workflows/*.yaml"
+  - "package.json"
+  - "package-lock.json"
+  - "npm-shrinkwrap.json"
+  - "yarn.lock"
+  - "pnpm-lock.yaml"
+  - "bun.lock"
+  - "bun.lockb"
+  - "uv.lock"
+  - "requirements*.txt"
+  - "pyproject.toml"
+  - "poetry.lock"
+  - "Pipfile"
+  - "Pipfile.lock"
+  - "go.mod"
+  - "go.sum"
+  - "Gemfile"
+  - "Gemfile.lock"
