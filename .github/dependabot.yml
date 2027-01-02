@@ -6,3 +6,9 @@ updates:
       interval: weekly
     cooldown:
       default-days: 3 # a release that was hijacked tends to be pulled within hours
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
