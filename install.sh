@@ -6,7 +6,7 @@ app="$HOME/.local/share/voice-keys"
 config="$HOME/.config/voice-keys/config.toml"
 
 [ -d "$app/venv" ] || uv venv --python /usr/bin/python3 --system-site-packages "$app/venv"
-uv pip install --quiet --python "$app/venv/bin/python" 'onnx-asr[cpu,hub]==0.13.0'
+uv pip install --quiet --python "$app/venv/bin/python" -r "$here/requirements.txt"
 install -m 644 "$here/voice_keys.py" "$app/voice_keys.py"
 install -D -m 644 "$here/voice-keys.service" "$HOME/.config/systemd/user/voice-keys.service"
 [ -e "$config" ] || install -D -m 600 "$here/config.example.toml" "$config"
